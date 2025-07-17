@@ -143,17 +143,35 @@ export abstract class BaseTool {
       if (value === undefined) continue;
 
       if (typeof flag === 'function') {
-        args.push(...flag(value));
+        const additionalArgs = flag(value);
+        // Validate each additional argument
+        for (const arg of additionalArgs) {
+          const validation = CommandExecutor.validateArgs([arg]);
+          if (!validation.valid) {
+            throw new Error(`Invalid argument generated from ${param}: ${validation.error}`);
+          }
+        }
+        args.push(...additionalArgs);
       } else if (typeof value === 'boolean') {
         if (value) {
           args.push(flag);
         }
       } else if (Array.isArray(value)) {
         for (const item of value) {
-          args.push(flag, item);
+          const itemStr = String(item);
+          const validation = CommandExecutor.validateArgs([itemStr]);
+          if (!validation.valid) {
+            throw new Error(`Invalid array item in ${param}: ${validation.error}`);
+          }
+          args.push(flag, itemStr);
         }
       } else {
-        args.push(flag, String(value));
+        const valueStr = String(value);
+        const validation = CommandExecutor.validateArgs([valueStr]);
+        if (!validation.valid) {
+          throw new Error(`Invalid value for ${param}: ${validation.error}`);
+        }
+        args.push(flag, valueStr);
       }
     }
 
@@ -201,6 +219,13 @@ export abstract class BaseTool {
       parent_dirs: '--parent-dirs',
       recursive: '--recursive'
     };
+  }
+
+  /**
+   * Create an error response for validation failures
+   */
+  protected createErrorResponse(command: string, error: string, workingDirectory?: string) {
+    return ResponseFormatter.createErrorResponse(command, error, workingDirectory || process.cwd());
   }
 
   /**

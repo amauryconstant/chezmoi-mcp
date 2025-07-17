@@ -8,7 +8,13 @@
     "build": "bun build src/index.ts --outdir dist --target node",
     "dev": "bun --watch src/index.ts",
     "start": "bun dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/test-runner.js",
+    "test:unit": "node tests/test-runner.js suite unit",
+    "test:basic": "node tests/test-runner.js suite basic",
+    "test:security": "node tests/test-runner.js suite security",
+    "test:tool": "node tests/test-runner.js suite tool",
+    "test:error": "node tests/test-runner.js suite error"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.15.1"

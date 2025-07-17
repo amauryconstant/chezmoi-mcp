@@ -65,11 +65,30 @@ export class ChezmoiMcpServer {
 
         const response = await tool.handler(args || {}, context);
         
+        // Safe JSON stringification with circular reference handling
+        let responseText: string;
+        try {
+          responseText = JSON.stringify(response, null, 2);
+        } catch (error) {
+          // Handle circular references or other JSON errors
+          const seen = new WeakSet();
+          responseText = JSON.stringify(response, (key, value) => {
+            if (typeof value === 'object' && value !== null) {
+              // Simple circular reference detection
+              if (seen.has(value)) {
+                return '[Circular]';
+              }
+              seen.add(value);
+            }
+            return value;
+          }, 2);
+        }
+        
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(response, null, 2),
+              text: responseText,
             },
           ],
         };
@@ -96,10 +115,16 @@ export class ChezmoiMcpServer {
       throw new Error('chezmoi command not found in PATH. Please install chezmoi first.');
     }
 
-    // Get version info for diagnostics
-    const version = await CommandExecutor.getVersion();
-    if (version) {
-      console.error(`chezmoi-mcp: Using chezmoi version: ${version}`);
+    // Get version info for diagnostics (graceful failure)
+    try {
+      const version = await CommandExecutor.getVersion();
+      if (version) {
+        console.error(`chezmoi-mcp: Using chezmoi version: ${version}`);
+      } else {
+        console.error('chezmoi-mcp: Warning - Could not retrieve chezmoi version');
+      }
+    } catch (error) {
+      console.error('chezmoi-mcp: Warning - Failed to get chezmoi version:', error instanceof Error ? error.message : String(error));
     }
 
     // Register all tools

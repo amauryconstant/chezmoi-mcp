@@ -56,4 +56,28 @@ export class ResponseFormatter {
       execution_time_ms: 0
     };
   }
+
+  /**
+   * Create a unified error response that follows the same structure as successful responses
+   */
+  static createUnifiedErrorResponse(
+    command: string,
+    error: string,
+    workingDirectory: string = process.cwd(),
+    errorType: 'validation' | 'execution' = 'execution'
+  ): ChezmoiResponse {
+    return {
+      command,
+      exit_code: -1,
+      working_directory: workingDirectory,
+      stdout: '',
+      stderr: `${errorType === 'validation' ? 'Validation' : 'Execution'} error: ${error}`,
+      execution_time_ms: 0,
+      parsed_output: {
+        error: true,
+        error_type: errorType,
+        message: error
+      }
+    };
+  }
 }

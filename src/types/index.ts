@@ -32,11 +32,32 @@ export interface CommandResult {
   execution_time_ms: number;
 }
 
+export interface ToolInputSchema {
+  type: 'object';
+  properties: Record<string, {
+    type: string;
+    description: string;
+    required?: boolean;
+    enum?: string[];
+    items?: {
+      type: string;
+      enum?: string[];
+    };
+    allowEmpty?: boolean;
+    minLength?: number;
+    maxLength?: number;
+    min?: number;
+    max?: number;
+    integer?: boolean;
+  }>;
+  required?: string[];
+}
+
 export interface ToolHandler {
   name: string;
   description: string;
-  inputSchema: Record<string, any>;
-  handler: (args: any, context?: ExecutionContext) => Promise<ChezmoiResponse>;
+  inputSchema: ToolInputSchema;
+  handler: (args: Record<string, any>, context?: ExecutionContext) => Promise<ChezmoiResponse>;
 }
 
 export interface ParsedStatusEntry {

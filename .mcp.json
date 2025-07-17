@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mcp-spec": {
+      "command": "npx",
+      "args": ["-y", "@mcpjam/mcp-spec@latest"]
+    }
+  }
+}
