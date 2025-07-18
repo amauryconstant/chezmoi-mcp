@@ -28,6 +28,14 @@ The foundation has been fully implemented with:
 The project depends on the Model Context Protocol SDK:
 - `@modelcontextprotocol/sdk` ^1.15.1
 
+## Testing Framework
+
+The project uses Bun's built-in test runner for all testing:
+- **Test Runner**: Bun test (built-in, zero configuration)
+- **Syntax**: Jest-compatible API (`describe`, `test`, `expect`)
+- **Features**: Native TypeScript/ESM support, fast execution, watch mode, coverage
+- **Benefits**: 10-30x faster than Jest, no complex configuration needed
+
 ## Development Environment
 
 - **Tool Manager**: mise (configured in `mise.toml`)
@@ -47,6 +55,24 @@ bun run start
 
 # Run in development mode
 bun run dev
+
+# Run tests
+bun run test
+
+# Run unit tests only
+bun run test:unit
+
+# Run integration tests only
+bun run test:integration
+
+# Run tests in watch mode
+bun run test:watch
+
+# Run tests with coverage
+bun run test:coverage
+
+# Run tests with improved readability (for AI agents)
+bun run test:ai-agent
 ```
 
 ## Project Structure
@@ -90,3 +116,16 @@ The MCP server exposes all chezmoi commands through structured tool interfaces. 
 - Security validation to prevent dangerous operations
 
 When modifying commands, ensure proper parameter validation and maintain the existing response structure.
+
+## Testing Notes
+
+- **Test Framework**: Uses Bun's built-in test runner with Jest-compatible syntax
+- **Test Files**: All test files use `.test.js` extension and are located in `tests/` directory
+- **Test Structure**: 
+  - Unit tests in `tests/unit/`
+  - Integration tests in `tests/integration/`
+  - Test utilities in `tests/utils/`
+- **Test Imports**: Import from `'bun:test'` for `describe`, `test`, `expect`, etc.
+- **Test Execution**: Run with `bun test` or specific test scripts in package.json
+- **Coverage**: Available with `bun run test:coverage`
+- **Watch Mode**: Available with `bun run test:watch`

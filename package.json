@@ -9,19 +9,19 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/test-runner.js",
-    "test:unit": "node tests/test-runner.js suite unit",
-    "test:basic": "node tests/test-runner.js suite basic",
-    "test:security": "node tests/test-runner.js suite security",
-    "test:tool": "node tests/test-runner.js suite tool",
-    "test:error": "node tests/test-runner.js suite error"
+    "test": "bun test",
+    "test:unit": "bun test tests/unit",
+    "test:integration": "bun test tests/integration",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage",
+    "test:ai-agent": "CLAUDECODE=1 bun test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.15.1"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "typescript": "^5.0.0",
-    "bun-types": "^1.0.0"
+    "bun-types": "^1.0.0",
+    "typescript": "^5.0.0"
   }
 }

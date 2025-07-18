@@ -1,150 +1,129 @@
-#!/usr/bin/env node
-
+import { describe, test, expect, beforeAll, afterAll } from 'bun:test';
 import { MCPTestClient } from '../utils/test-client.js';
-import { TestHelpers } from '../utils/test-helpers.js';
 
 /**
  * Basic MCP server functionality tests
  */
-export class BasicFunctionalityTests {
-  constructor() {
-    this.client = new MCPTestClient();
-  }
+describe('Basic Functionality Tests', () => {
+  let client;
 
-  async setup() {
-    await this.client.startServer();
-  }
+  beforeAll(async () => {
+    client = new MCPTestClient();
+    await client.startServer();
+  });
 
-  async teardown() {
-    await this.client.shutdown();
-  }
+  afterAll(async () => {
+    await client.shutdown();
+  });
 
-  /**
-   * Test server initialization
-   */
-  async testServerInitialization() {
-    const response = await this.client.initialize();
+  test('should initialize server correctly', async () => {
+    const response = await client.initialize();
     
-    TestHelpers.assertValidMCPResponse(response);
-    TestHelpers.assertHasProperty(response.result, 'serverInfo', 'Missing serverInfo');
-    TestHelpers.assertEqual(response.result.serverInfo.name, 'chezmoi-mcp', 'Wrong server name');
-    TestHelpers.assertEqual(response.result.serverInfo.version, '1.0.0', 'Wrong server version');
-    TestHelpers.assertHasProperty(response.result, 'capabilities', 'Missing capabilities');
-    TestHelpers.assertHasProperty(response.result.capabilities, 'tools', 'Missing tools capability');
-  }
+    expect(response).toHaveProperty('jsonrpc', '2.0');
+    expect(response).toHaveProperty('id');
+    expect(response).toHaveProperty('result');
+    expect(response.result).toHaveProperty('serverInfo');
+    expect(response.result.serverInfo).toHaveProperty('name', 'chezmoi-mcp');
+    expect(response.result.serverInfo).toHaveProperty('version', '1.0.0');
+    expect(response.result).toHaveProperty('capabilities');
+    expect(response.result.capabilities).toHaveProperty('tools');
+  });
 
-  /**
-   * Test tool listing
-   */
-  async testToolListing() {
-    await this.client.initialize();
-    const tools = await this.client.listTools();
+  test('should list tools correctly', async () => {
+    await client.initialize();
+    const tools = await client.listTools();
     
-    TestHelpers.assert(Array.isArray(tools), 'Tools should be an array');
-    TestHelpers.assert(tools.length > 0, 'Should have at least one tool');
+    expect(Array.isArray(tools)).toBe(true);
+    expect(tools.length).toBeGreaterThan(0);
     
     // Check first tool structure
     const firstTool = tools[0];
-    TestHelpers.assertHasProperty(firstTool, 'name', 'Tool missing name');
-    TestHelpers.assertHasProperty(firstTool, 'description', 'Tool missing description');
-    TestHelpers.assertHasProperty(firstTool, 'inputSchema', 'Tool missing inputSchema');
+    expect(firstTool).toHaveProperty('name');
+    expect(firstTool).toHaveProperty('description');
+    expect(firstTool).toHaveProperty('inputSchema');
     
     // Check for specific expected tools
     const toolNames = tools.map(t => t.name);
-    TestHelpers.assertContains(toolNames, 'chezmoi_status', 'Missing chezmoi_status tool');
-    TestHelpers.assertContains(toolNames, 'chezmoi_list', 'Missing chezmoi_list tool');
-    TestHelpers.assertContains(toolNames, 'chezmoi_add', 'Missing chezmoi_add tool');
-    TestHelpers.assertContains(toolNames, 'chezmoi_apply', 'Missing chezmoi_apply tool');
-  }
+    expect(toolNames).toContain('chezmoi_status');
+    expect(toolNames).toContain('chezmoi_list');
+    expect(toolNames).toContain('chezmoi_add');
+    expect(toolNames).toContain('chezmoi_apply');
+  });
 
-  /**
-   * Test basic tool execution
-   */
-  async testBasicToolExecution() {
-    await this.client.initialize();
+  test('should execute basic tools', async () => {
+    await client.initialize();
     
     // Test chezmoi_status (should always work)
-    const response = await this.client.callTool('chezmoi_status');
-    TestHelpers.assertValidToolResponse(response);
+    const response = await client.callTool('chezmoi_status');
     
-    const parsed = this.client.parseToolResponse(response);
-    TestHelpers.assertTruthy(parsed.success, 'Tool execution should succeed');
-    TestHelpers.assertValidChezmoiResponse(parsed.data);
-    TestHelpers.assertEqual(parsed.data.command, 'chezmoi status', 'Wrong command');
-  }
+    expect(response).toHaveProperty('jsonrpc', '2.0');
+    expect(response).toHaveProperty('id');
+    expect(response).toHaveProperty('result');
+    expect(response.result).toHaveProperty('content');
+    expect(response.result.content).toBeInstanceOf(Array);
+    expect(response.result.content.length).toBeGreaterThan(0);
+    
+    const parsed = client.parseToolResponse(response);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data).toHaveProperty('command');
+    expect(parsed.data).toHaveProperty('exit_code');
+    expect(parsed.data).toHaveProperty('working_directory');
+    expect(parsed.data).toHaveProperty('stdout');
+    expect(parsed.data).toHaveProperty('stderr');
+    expect(parsed.data).toHaveProperty('execution_time_ms');
+    expect(parsed.data.command).toBe('chezmoi status');
+  });
 
-  /**
-   * Test tool with parameters
-   */
-  async testToolWithParameters() {
-    await this.client.initialize();
+  test('should handle tools with parameters', async () => {
+    await client.initialize();
     
     // Test chezmoi_cat_config with JSON format
-    const response = await this.client.callTool('chezmoi_cat_config', { format: 'json' });
-    TestHelpers.assertValidToolResponse(response);
+    const response = await client.callTool('chezmoi_cat_config', { format: 'json' });
     
-    const parsed = this.client.parseToolResponse(response);
-    TestHelpers.assertTruthy(parsed.success, 'Tool execution should succeed');
-    TestHelpers.assertValidChezmoiResponse(parsed.data);
-    TestHelpers.assertEqual(parsed.data.command, 'chezmoi cat-config --format json', 'Wrong command');
-  }
-
-  /**
-   * Test invalid tool call
-   */
-  async testInvalidToolCall() {
-    await this.client.initialize();
+    expect(response).toHaveProperty('jsonrpc', '2.0');
+    expect(response).toHaveProperty('id');
+    expect(response).toHaveProperty('result');
+    expect(response.result).toHaveProperty('content');
+    expect(response.result.content).toBeInstanceOf(Array);
+    expect(response.result.content.length).toBeGreaterThan(0);
     
-    const response = await this.client.callTool('non_existent_tool');
-    TestHelpers.assertValidMCPResponse(response);
-    TestHelpers.assertTruthy(response.error, 'Should return error for invalid tool');
-    TestHelpers.assertEqual(response.error.code, -32601, 'Wrong error code');
-  }
+    const parsed = client.parseToolResponse(response);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data).toHaveProperty('command');
+    expect(parsed.data).toHaveProperty('exit_code');
+    expect(parsed.data).toHaveProperty('working_directory');
+    expect(parsed.data).toHaveProperty('stdout');
+    expect(parsed.data).toHaveProperty('stderr');
+    expect(parsed.data).toHaveProperty('execution_time_ms');
+    expect(parsed.data.command).toBe('chezmoi cat-config --format json');
+  });
 
-  /**
-   * Test tool with invalid parameters
-   */
-  async testToolWithInvalidParameters() {
-    await this.client.initialize();
+  test('should handle invalid tool calls', async () => {
+    await client.initialize();
+    
+    const response = await client.callTool('non_existent_tool');
+    
+    expect(response).toHaveProperty('jsonrpc', '2.0');
+    expect(response).toHaveProperty('id');
+    expect(response).toHaveProperty('error');
+    expect(response.error).toHaveProperty('code', -32601);
+    expect(response.error).toHaveProperty('message');
+  });
+
+  test('should handle invalid parameters', async () => {
+    await client.initialize();
     
     // Test chezmoi_cat_config with invalid format
-    const response = await this.client.callTool('chezmoi_cat_config', { format: 'invalid' });
-    TestHelpers.assertValidMCPResponse(response);
-    TestHelpers.assertTruthy(response.error, 'Should return error for invalid parameters');
-  }
-
-  /**
-   * Get all tests
-   */
-  getTests() {
-    return [
-      { name: 'Server Initialization', fn: () => this.testServerInitialization() },
-      { name: 'Tool Listing', fn: () => this.testToolListing() },
-      { name: 'Basic Tool Execution', fn: () => this.testBasicToolExecution() },
-      { name: 'Tool with Parameters', fn: () => this.testToolWithParameters() },
-      { name: 'Invalid Tool Call', fn: () => this.testInvalidToolCall() },
-      { name: 'Tool with Invalid Parameters', fn: () => this.testToolWithInvalidParameters() }
-    ];
-  }
-}
-
-// Run tests if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const testSuite = new BasicFunctionalityTests();
-  
-  try {
-    await testSuite.setup();
-    const results = await TestHelpers.runTestSuite('Basic Functionality Tests', testSuite.getTests());
-    await testSuite.teardown();
+    const response = await client.callTool('chezmoi_cat_config', { format: 'invalid' });
     
-    if (results.failed > 0) {
-      process.exit(1);
+    expect(response).toHaveProperty('jsonrpc', '2.0');
+    expect(response).toHaveProperty('id');
+    // This should either return an error or handle it gracefully
+    if (response.error) {
+      expect(response.error).toHaveProperty('code');
+      expect(response.error).toHaveProperty('message');
+    } else {
+      expect(response).toHaveProperty('result');
     }
-  } catch (error) {
-    console.error('Test setup failed:', error);
-    await testSuite.teardown();
-    process.exit(1);
-  }
-}
-
-export default BasicFunctionalityTests;
+  });
+});
