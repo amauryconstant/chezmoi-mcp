@@ -8,7 +8,8 @@ export class RepositoryTools extends BaseTool {
       this.createUpdateTool(),
       this.createGitTool(),
       this.createImportTool(),
-      this.createStateTool()
+      this.createStateTool(),
+      this.createPurgeTool()
     ];
   }
 
@@ -228,6 +229,109 @@ export class RepositoryTools extends BaseTool {
               }
             }
             return { message: output.trim() };
+          },
+          context
+        );
+      }
+    );
+  }
+
+  private createPurgeTool(): ToolHandler {
+    const schema = {
+      force: {
+        type: 'boolean',
+        description: 'Remove without prompting'
+      },
+      binary: {
+        type: 'boolean',
+        description: 'Purge chezmoi binary as well'
+      }
+    };
+
+    return this.createToolHandler(
+      'chezmoi_purge',
+      'Remove chezmoi\'s configuration, state, and source directory, but leave the target state intact',
+      schema,
+      async (args, context) => {
+        const baseArgs = ['purge'];
+        const flagMapping = {
+          force: '--force',
+          binary: '--binary'
+        };
+
+        const commandArgs = this.buildArgs(baseArgs, args, flagMapping);
+
+        return this.executeCommandWithParsing(
+          commandArgs,
+          (output) => {
+            const result = {
+              force: args.force || false,
+              purge_binary: args.binary || false,
+              removed_items: [] as Array<{
+                type: 'config' | 'state' | 'source_dir' | 'binary' | 'cache';
+                path: string;
+                status: 'removed' | 'not_found' | 'error';
+              }>
+            };
+
+            // Parse output to identify what was removed
+            const lines = output.trim().split('\n').filter(line => line.trim());
+            
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+
+              // Try to extract information about removed items
+              if (trimmed.includes('remov') || trimmed.includes('delet')) {
+                let type: 'config' | 'state' | 'source_dir' | 'binary' | 'cache' = 'config';
+                let status: 'removed' | 'not_found' | 'error' = 'removed';
+
+                if (trimmed.includes('source') || trimmed.includes('repository')) {
+                  type = 'source_dir';
+                } else if (trimmed.includes('state')) {
+                  type = 'state';
+                } else if (trimmed.includes('config')) {
+                  type = 'config';
+                } else if (trimmed.includes('binary') || trimmed.includes('executable')) {
+                  type = 'binary';
+                } else if (trimmed.includes('cache')) {
+                  type = 'cache';
+                }
+
+                if (trimmed.includes('not found') || trimmed.includes('does not exist')) {
+                  status = 'not_found';
+                } else if (trimmed.includes('error') || trimmed.includes('failed')) {
+                  status = 'error';
+                }
+
+                // Try to extract path
+                const pathMatch = trimmed.match(/([/~][^\s]+)/);
+                const path = pathMatch ? pathMatch[1] : 'unknown';
+
+                result.removed_items.push({
+                  type,
+                  path,
+                  status
+                });
+              }
+            }
+
+            // Summary
+            result.summary = {
+              total_items: result.removed_items.length,
+              successfully_removed: result.removed_items.filter(i => i.status === 'removed').length,
+              not_found: result.removed_items.filter(i => i.status === 'not_found').length,
+              errors: result.removed_items.filter(i => i.status === 'error').length,
+              purge_complete: result.removed_items.filter(i => i.status === 'error').length === 0
+            };
+
+            if (result.summary.purge_complete) {
+              result.message = 'Chezmoi has been successfully purged from this system';
+            } else {
+              result.message = 'Purge completed with some errors or items not found';
+            }
+
+            return result;
           },
           context
         );

@@ -3,6 +3,7 @@ import { FileManagementTools } from './file-management.js';
 import { InformationTools } from './information.js';
 import { RepositoryTools } from './repository.js';
 import { UtilityTools } from './utility.js';
+import { EncryptionTools } from './encryption.js';
 
 export class ToolRegistry {
   private tools: Map<string, ToolHandler> = new Map();
@@ -82,6 +83,10 @@ export class ToolRegistry {
     // Register utility tools
     const utilityTools = new UtilityTools();
     this.registerTools(utilityTools.getTools());
+
+    // Register encryption tools
+    const encryptionTools = new EncryptionTools();
+    this.registerTools(encryptionTools.getTools());
   }
 
   /**

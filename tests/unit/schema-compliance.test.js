@@ -23,8 +23,7 @@ describe('JSON Schema Draft 2020-12 Compliance Tests', () => {
   test('should have all tools registered', () => {
     expect(allTools).toBeDefined();
     expect(allTools.length).toBeGreaterThan(0);
-    expect(allTools.length).toBe(24); // Expected number of tools
-  });
+    expect(allTools.length).toBe(52);
 
   test('should have JSON Schema Draft 2020-12 identifier on all schemas', () => {
     allTools.forEach((tool, index) => {
@@ -118,10 +117,10 @@ describe('JSON Schema Draft 2020-12 Compliance Tests', () => {
 
   test('should have consistent schema format across all tool categories', () => {
     const categories = {
-      file_management: ['chezmoi_add', 'chezmoi_apply', 'chezmoi_edit', 'chezmoi_diff', 'chezmoi_forget', 'chezmoi_destroy'],
-      information: ['chezmoi_status', 'chezmoi_list', 'chezmoi_cat_config', 'chezmoi_source_path', 'chezmoi_target_path', 'chezmoi_doctor'],
-      repository: ['chezmoi_init', 'chezmoi_update', 'chezmoi_git', 'chezmoi_import', 'chezmoi_state'],
-      utility: ['chezmoi_completion', 'chezmoi_encrypt', 'chezmoi_decrypt', 'chezmoi_generate', 'chezmoi_merge', 'chezmoi_secret', 'chezmoi_cd']
+      file_management: ['chezmoi_add', 'chezmoi_apply', 'chezmoi_edit', 'chezmoi_diff', 'chezmoi_forget', 'chezmoi_destroy', 'chezmoi_chattr', 'chezmoi_re_add'],
+      information: ['chezmoi_status', 'chezmoi_list', 'chezmoi_cat_config', 'chezmoi_source_path', 'chezmoi_target_path', 'chezmoi_doctor', 'chezmoi_cat', 'chezmoi_data', 'chezmoi_verify', 'chezmoi_managed', 'chezmoi_unmanaged', 'chezmoi_ignored'],
+      repository: ['chezmoi_init', 'chezmoi_update', 'chezmoi_git', 'chezmoi_import', 'chezmoi_state', 'chezmoi_purge'],
+      utility: ['chezmoi_completion', 'chezmoi_encrypt', 'chezmoi_decrypt', 'chezmoi_generate', 'chezmoi_merge', 'chezmoi_secret', 'chezmoi_cd', 'chezmoi_execute_template', 'chezmoi_merge_all']
     };
     
     Object.entries(categories).forEach(([category, toolNames]) => {
