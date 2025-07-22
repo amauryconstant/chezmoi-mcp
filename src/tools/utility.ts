@@ -33,10 +33,6 @@ export class UtilityTools extends BaseTool {
       'Generate shell completion code',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi completion', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['completion', args.shell];
         const flagMapping = {
@@ -72,10 +68,6 @@ export class UtilityTools extends BaseTool {
       'Encrypt files using chezmoi\'s configured encryption',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi encrypt', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['encrypt'];
         const flagMapping = {
@@ -114,10 +106,6 @@ export class UtilityTools extends BaseTool {
       'Decrypt files using chezmoi\'s configured encryption',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi decrypt', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['decrypt'];
         const flagMapping = {
@@ -156,10 +144,6 @@ export class UtilityTools extends BaseTool {
       'Generate files from templates',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi generate', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['generate'];
         const flagMapping = {
@@ -202,10 +186,6 @@ export class UtilityTools extends BaseTool {
       'Resolve merge conflicts',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi merge', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['merge'];
         const flagMapping = {
@@ -251,10 +231,6 @@ export class UtilityTools extends BaseTool {
       'Manage secrets with various providers',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi secret', validation.error!, context?.working_directory);
-        }
 
         // Validate that value is provided for set operations
         if (args.action === 'set' && !args.value) {
@@ -298,14 +274,4 @@ export class UtilityTools extends BaseTool {
     );
   }
 
-  private createErrorResponse(command: string, error: string, workingDirectory?: string) {
-    return {
-      command,
-      exit_code: -1,
-      working_directory: workingDirectory || process.cwd(),
-      stdout: '',
-      stderr: `Validation error: ${error}`,
-      execution_time_ms: 0
-    };
-  }
 }

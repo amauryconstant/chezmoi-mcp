@@ -1,7 +1,8 @@
 import { CommandExecutor } from '../utils/executor.js';
 import { ResponseFormatter } from '../utils/response.js';
-import { ParameterValidator } from '../utils/validation.js';
-import type { ChezmoiResponse, ExecutionContext, ToolHandler } from '../types/index.js';
+import { SchemaValidator } from '../utils/schema-validator.js';
+import { SchemaCompiler } from '../utils/schema-compiler.js';
+import type { ChezmoiResponse, ExecutionContext, ToolHandler, JsonSchemaProperty } from '../types/index.js';
 
 export abstract class BaseTool {
   /**
@@ -62,74 +63,18 @@ export abstract class BaseTool {
   }
 
   /**
-   * Validate required parameters
+   * Validate parameters using compiled JSON schema
    */
-  protected validateParameters(args: any, schema: Record<string, any>): { valid: boolean; error?: string } {
-    for (const [key, config] of Object.entries(schema)) {
-      const value = args[key];
-      const isRequired = config.required === true;
-      
-      if (isRequired && (value === undefined || value === null)) {
-        return { valid: false, error: `Missing required parameter: ${key}` };
-      }
-
-      if (value !== undefined) {
-        const validation = this.validateParameter(key, value, config);
-        if (!validation.valid) {
-          return validation;
-        }
-      }
+  protected validateParameters(toolName: string, args: any, compiledSchema: any): { valid: boolean; error?: string } {
+    const validation = SchemaValidator.validateWithCompiledSchema(compiledSchema, args);
+    
+    if (validation.valid) {
+      return { valid: true };
     }
-
-    return { valid: true };
-  }
-
-  /**
-   * Validate a single parameter
-   */
-  private validateParameter(key: string, value: any, config: any): { valid: boolean; error?: string } {
-    switch (config.type) {
-      case 'string':
-        return ParameterValidator.validateString(value, {
-          allowEmpty: config.allowEmpty,
-          allowUndefined: false,
-          enum: config.enum,
-          minLength: config.minLength,
-          maxLength: config.maxLength
-        });
-      
-      case 'boolean':
-        return ParameterValidator.validateBoolean(value, false);
-      
-      case 'number':
-        return ParameterValidator.validateNumber(value, {
-          allowUndefined: false,
-          min: config.min,
-          max: config.max,
-          integer: config.integer
-        });
-      
-      case 'array':
-        if (config.items?.type === 'string') {
-          return ParameterValidator.validateStringArray(value, {
-            allowEmpty: config.allowEmpty,
-            allowUndefined: false,
-            enum: config.items.enum
-          });
-        }
-        break;
-      
-      case 'object':
-        return ParameterValidator.validateObject(value, {
-          allowUndefined: false,
-          allowEmpty: config.allowEmpty
-        });
-      
-      default:
-        return { valid: true };
-    }
-
-    return { valid: true };
+    
+    // Return the first error for backward compatibility
+    const error = validation.errors?.[0] || 'Validation failed';
+    return { valid: false, error };
   }
 
   /**
@@ -229,7 +174,7 @@ export abstract class BaseTool {
   }
 
   /**
-   * Create a tool handler
+   * Create a tool handler with compiled JSON schema validation
    */
   protected createToolHandler(
     name: string,
@@ -237,17 +182,51 @@ export abstract class BaseTool {
     schema: Record<string, any>,
     handler: (args: any, context?: ExecutionContext) => Promise<ChezmoiResponse>
   ): ToolHandler {
+    // Clean schema properties by removing the 'required' field from individual properties
+    const cleanProperties: Record<string, JsonSchemaProperty> = {};
+    for (const [key, config] of Object.entries(schema)) {
+      const { required, ...cleanConfig } = config;
+      cleanProperties[key] = cleanConfig as JsonSchemaProperty;
+    }
+
+    // Build required array from properties that had required: true
+    const requiredFields = Object.entries(schema)
+      .filter(([_, config]) => config.required === true)
+      .map(([key]) => key);
+
+    const inputSchema = {
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      type: 'object' as const,
+      properties: cleanProperties,
+      ...(requiredFields.length > 0 && { required: requiredFields }),
+      additionalProperties: false
+    };
+
+    // Validate schema structure and compile it
+    const validation = SchemaCompiler.validateSchemaStructure(inputSchema);
+    if (!validation.valid) {
+      throw new Error(`Invalid schema for tool '${name}': ${validation.error}`);
+    }
+
+    // Compile schema for runtime validation
+    const compiledSchema = SchemaCompiler.compileToolSchema(name, inputSchema);
+
     return {
       name,
       description,
-      inputSchema: {
-        type: 'object',
-        properties: schema,
-        required: Object.entries(schema)
-          .filter(([_, config]) => config.required === true)
-          .map(([key]) => key)
-      },
-      handler
+      inputSchema,
+      handler: async (args: any, context?: ExecutionContext) => {
+        // Validate parameters using compiled schema
+        const validation = this.validateParameters(name, args, compiledSchema);
+        if (!validation.valid) {
+          // Convert tool name to command name for error reporting
+          const commandName = name.replace('chezmoi_', 'chezmoi ');
+          return this.createErrorResponse(commandName, validation.error!, context?.working_directory);
+        }
+        
+        // Call the original handler
+        return handler(args, context);
+      }
     };
   }
 }

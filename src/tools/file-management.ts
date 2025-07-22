@@ -74,10 +74,6 @@ export class FileManagementTools extends BaseTool {
       'Add files to chezmoi management',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi add', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['add'];
         const flagMapping = {
@@ -122,10 +118,6 @@ export class FileManagementTools extends BaseTool {
       'Apply changes to target files',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi apply', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['apply'];
         const flagMapping = {
@@ -170,10 +162,6 @@ export class FileManagementTools extends BaseTool {
       'Edit managed files',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi edit', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['edit'];
         const flagMapping = {
@@ -220,10 +208,6 @@ export class FileManagementTools extends BaseTool {
       'Show file differences',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi diff', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['diff'];
         const flagMapping = {
@@ -258,10 +242,6 @@ export class FileManagementTools extends BaseTool {
       'Stop managing files without deletion',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi forget', validation.error!, context?.working_directory);
-        }
 
         const commandArgs = ['forget', ...args.targets];
         return this.executeCommand(commandArgs, context);
@@ -292,10 +272,6 @@ export class FileManagementTools extends BaseTool {
       'Permanently remove files from both source and destination',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi destroy', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['destroy'];
         const flagMapping = {
@@ -311,14 +287,4 @@ export class FileManagementTools extends BaseTool {
     );
   }
 
-  private createErrorResponse(command: string, error: string, workingDirectory?: string) {
-    return {
-      command,
-      exit_code: -1,
-      working_directory: workingDirectory || process.cwd(),
-      stdout: '',
-      stderr: `Validation error: ${error}`,
-      execution_time_ms: 0
-    };
-  }
 }

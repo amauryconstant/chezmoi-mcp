@@ -8,15 +8,6 @@ export interface ChezmoiResponse {
   execution_time_ms?: number;     // Command execution time
 }
 
-export interface ChezmoiTool {
-  name: string;                   // Tool name (e.g., "chezmoi_add")
-  description: string;            // Human-readable description
-  inputSchema: {                  // JSON schema for parameters
-    type: "object";
-    properties: Record<string, any>;
-    required: string[];
-  };
-}
 
 export interface ExecutionContext {
   working_directory?: string;
@@ -32,25 +23,41 @@ export interface CommandResult {
   execution_time_ms: number;
 }
 
+export interface JsonSchemaProperty {
+  type: string;                        // 'string', 'number', 'boolean', 'array', 'object'
+  description?: string;
+  enum?: (string | number | boolean)[];
+  items?: JsonSchemaProperty;          // For arrays
+  properties?: Record<string, JsonSchemaProperty>; // For nested objects
+  required?: string[];                 // For nested objects only
+  // String validation
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  format?: string;
+  // Number validation  
+  minimum?: number;
+  maximum?: number;
+  multipleOf?: number;
+  // Array validation
+  minItems?: number;
+  maxItems?: number;
+  uniqueItems?: boolean;
+  // General validation
+  const?: any;
+  default?: any;
+  // Legacy properties - removed for json-schema-library compatibility
+  // These should not be used in new schemas
+}
+
 export interface ToolInputSchema {
+  $schema?: string;                    // JSON Schema version identifier
   type: 'object';
-  properties: Record<string, {
-    type: string;
-    description: string;
-    required?: boolean;
-    enum?: string[];
-    items?: {
-      type: string;
-      enum?: string[];
-    };
-    allowEmpty?: boolean;
-    minLength?: number;
-    maxLength?: number;
-    min?: number;
-    max?: number;
-    integer?: boolean;
-  }>;
-  required?: string[];
+  properties: Record<string, JsonSchemaProperty>;
+  required?: string[];                 // Only at root level
+  additionalProperties?: boolean;      // Control additional properties
+  title?: string;                      // Schema title
+  description?: string;                // Schema description
 }
 
 export interface ToolHandler {

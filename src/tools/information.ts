@@ -30,10 +30,6 @@ export class InformationTools extends BaseTool {
       'Show file management status',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi status', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['status'];
         const flagMapping = {
@@ -66,10 +62,6 @@ export class InformationTools extends BaseTool {
       'List managed files',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi list', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['list'];
         const flagMapping = {
@@ -102,10 +94,6 @@ export class InformationTools extends BaseTool {
       'View configuration',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi cat-config', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['cat-config'];
         const flagMapping = {
@@ -138,10 +126,6 @@ export class InformationTools extends BaseTool {
       'Get source path for target files',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi source-path', validation.error!, context?.working_directory);
-        }
 
         const commandArgs = ['source-path', ...args.targets];
 
@@ -175,10 +159,6 @@ export class InformationTools extends BaseTool {
       'Get target path for source files',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi target-path', validation.error!, context?.working_directory);
-        }
 
         const commandArgs = ['target-path', ...args.targets];
 
@@ -258,14 +238,4 @@ export class InformationTools extends BaseTool {
     );
   }
 
-  private createErrorResponse(command: string, error: string, workingDirectory?: string) {
-    return {
-      command,
-      exit_code: -1,
-      working_directory: workingDirectory || process.cwd(),
-      stdout: '',
-      stderr: `Validation error: ${error}`,
-      execution_time_ms: 0
-    };
-  }
 }

@@ -49,10 +49,6 @@ export class RepositoryTools extends BaseTool {
       'Initialize chezmoi repository',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi init', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['init'];
         const flagMapping = {
@@ -92,10 +88,6 @@ export class RepositoryTools extends BaseTool {
       'Update managed files from source',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi update', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['update'];
         const flagMapping = {
@@ -130,10 +122,6 @@ export class RepositoryTools extends BaseTool {
       'Execute git commands in the working tree',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi git', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['git'];
         const flagMapping = {
@@ -180,10 +168,6 @@ export class RepositoryTools extends BaseTool {
       'Import external files into chezmoi management',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi import', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['import'];
         const flagMapping = {
@@ -224,10 +208,6 @@ export class RepositoryTools extends BaseTool {
       'Manage chezmoi internal state',
       schema,
       async (args, context) => {
-        const validation = this.validateParameters(args, schema);
-        if (!validation.valid) {
-          return this.createErrorResponse('chezmoi state', validation.error!, context?.working_directory);
-        }
 
         const baseArgs = ['state', args.action];
         const flagMapping = {
@@ -255,14 +235,4 @@ export class RepositoryTools extends BaseTool {
     );
   }
 
-  private createErrorResponse(command: string, error: string, workingDirectory?: string) {
-    return {
-      command,
-      exit_code: -1,
-      working_directory: workingDirectory || process.cwd(),
-      stdout: '',
-      stderr: `Validation error: ${error}`,
-      execution_time_ms: 0
-    };
-  }
 }

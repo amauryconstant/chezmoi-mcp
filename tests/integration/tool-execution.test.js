@@ -164,7 +164,7 @@ describe('Tool Execution Tests', () => {
   test('should handle tool parameters correctly', async () => {
     const response = await client.callTool('chezmoi_status', { 
       path_style: 'absolute',
-      include: 'all'
+      include: ['files']
     });
     
     expect(response).toHaveProperty('jsonrpc', '2.0');
