@@ -42,7 +42,7 @@ The server will start and listen for MCP connections on stdin/stdout.
 
 The server provides 52 tools organized into five categories:
 
-#### File Management (12 commands)
+#### File Management (11 commands)
 - `chezmoi_add` - Add files to chezmoi management
 - `chezmoi_apply` - Apply changes to target files
 - `chezmoi_edit` - Edit managed files
@@ -53,7 +53,6 @@ The server provides 52 tools organized into five categories:
 - `chezmoi_re_add` - Re-add modified files preserving attributes
 - `chezmoi_manage` - Alternative to add command for starting file management
 - `chezmoi_unmanage` - Stop managing files (alternative to forget)
-- `chezmoi_rm` - Remove files from management and target locations
 - `chezmoi_edit_config_template` - Edit the configuration template
 
 #### Information & Status (17 commands)
@@ -145,7 +144,7 @@ The server uses chezmoi's default configuration. Ensure chezmoi is properly conf
 │   ├── tools/                # Tool implementations
 │   │   ├── base.ts           # Base tool class
 │   │   ├── registry.ts       # Tool registration system
-│   │   ├── file-management.ts # File operations (12 commands)
+│   │   ├── file-management.ts # File operations (11 commands)
 │   │   ├── information.ts    # Information commands (17 commands)
 │   │   ├── repository.ts     # Repository operations (6 commands)
 │   │   ├── utility.ts        # Utility commands (15 commands)

@@ -14,7 +14,6 @@ export class FileManagementTools extends BaseTool {
       this.createReAddTool(),
       this.createManageTool(),
       this.createUnmanageTool(),
-      this.createRemoveTool(),
       this.createEditConfigTemplateTool()
     ];
   }
@@ -436,7 +435,13 @@ export class FileManagementTools extends BaseTool {
                 path: string;
                 action: 're_added' | 'already_current' | 'skipped';
                 reason?: string;
-              }>
+              }>,
+              total_processed: 0,
+              summary: {
+                re_added: 0,
+                already_current: 0,
+                skipped: 0
+              }
             };
 
             // Parse output to identify processed files
@@ -450,7 +455,7 @@ export class FileManagementTools extends BaseTool {
               // Format may vary, but typically shows what was re-added
               if (trimmed.includes('re-add') || trimmed.includes('added')) {
                 const pathMatch = trimmed.match(/([^\s]+)$/);
-                if (pathMatch) {
+                if (pathMatch && pathMatch[1]) {
                   result.files_processed.push({
                     path: pathMatch[1],
                     action: 're_added'
@@ -458,7 +463,7 @@ export class FileManagementTools extends BaseTool {
                 }
               } else if (trimmed.includes('unchanged') || trimmed.includes('current')) {
                 const pathMatch = trimmed.match(/([^\s]+)$/);
-                if (pathMatch) {
+                if (pathMatch && pathMatch[1]) {
                   result.files_processed.push({
                     path: pathMatch[1],
                     action: 'already_current'
@@ -466,7 +471,7 @@ export class FileManagementTools extends BaseTool {
                 }
               } else if (trimmed.includes('skip')) {
                 const pathMatch = trimmed.match(/([^\s]+)$/);
-                if (pathMatch) {
+                if (pathMatch && pathMatch[1]) {
                   result.files_processed.push({
                     path: pathMatch[1],
                     action: 'skipped',
@@ -567,7 +572,7 @@ export class FileManagementTools extends BaseTool {
             };
 
             // Parse output to identify managed files
-            const lines = output.split('\n').filter(line => line.trim());
+            // const lines = output.split('\n').filter(line => line.trim());
             for (let i = 0; i < args.targets.length; i++) {
               const target = args.targets[i];
               
@@ -618,7 +623,7 @@ export class FileManagementTools extends BaseTool {
             return {
               action: 'unmanage',
               targets: args.targets,
-              files_unmanaged: args.targets.map(target => ({
+              files_unmanaged: args.targets.map((target: string) => ({
                 target,
                 status: 'removed_from_management' as const,
                 message: 'File removed from chezmoi management'
@@ -637,58 +642,6 @@ export class FileManagementTools extends BaseTool {
     );
   }
 
-  private createRemoveTool(): ToolHandler {
-    const schema = {
-      targets: {
-        type: 'array',
-        items: { type: 'string' },
-        required: true,
-        description: 'Array of target file/directory paths to remove'
-      },
-      force: {
-        type: 'boolean',
-        description: 'Force removal without confirmation'
-      }
-    };
-
-    return this.createToolHandler(
-      'chezmoi_rm',
-      'Remove files from management and target locations',
-      schema,
-      async (args, context) => {
-        const baseArgs = ['rm'];
-        const flagMapping = {
-          force: '--force'
-        };
-
-        const commandArgs = this.buildArgs(baseArgs, args, flagMapping);
-        commandArgs.push(...args.targets);
-
-        return this.executeCommandWithParsing(
-          commandArgs,
-          (output) => {
-            return {
-              action: 'remove',
-              targets: args.targets,
-              force: args.force || false,
-              files_removed: args.targets.map(target => ({
-                target,
-                status: 'removed' as const,
-                message: 'File removed from management and target location'
-              })),
-              output: output,
-              summary: {
-                total_requested: args.targets.length,
-                successfully_removed: args.targets.length,
-                warning: 'Files are permanently removed from both source and target locations'
-              }
-            };
-          },
-          context
-        );
-      }
-    );
-  }
 
   private createEditConfigTemplateTool(): ToolHandler {
     const schema = {};

@@ -100,7 +100,7 @@ bun run test:ai-agent
 │   │   ├── information.ts    # Information commands - 17 commands
 │   │   ├── repository.ts     # Repository operations - 6 commands
 │   │   ├── utility.ts        # Utility commands - 15 commands
-│   │   └── encryption.ts     # Encryption commands - 2 commands (NEW)
+│   │   └── encryption.ts     # Encryption commands - 2 commands
 │   └── parsers/
 │       ├── status.ts         # Status command output parser
 │       ├── list.ts           # List command output parser
@@ -136,14 +136,6 @@ When modifying commands, ensure proper parameter validation and maintain the exi
 - **Repository**: 6 commands - Full repository lifecycle management
 - **Utility**: 15 commands - All utility operations and shell completions
 - **Encryption**: 2 commands - Age encryption/decryption support
-
-### Recent Phase 3-4 Additions (17 commands)
-The implementation was completed with these final commands:
-- System information (dump, dump-config, help, license, version)
-- Backup and maintenance (archive, upgrade, edit-config)
-- Alternative management (manage, unmanage, rm, edit-config-template)
-- Encryption support (age encrypt/decrypt)
-- Shell completions (PowerShell, Fish, Zsh)
 
 ## Testing Notes
 
