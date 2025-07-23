@@ -1,155 +1,64 @@
-import { BaseTool } from './base.js';
-import type { ToolHandler, ExecutionContext } from '../types/index.js';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { executeChezmoiCommand, buildArgs } from '../utils/tool-utils.js';
 
-export class EncryptionTools extends BaseTool {
-  getTools(): ToolHandler[] {
-    return [
-      this.createAgeEncryptTool(),
-      this.createAgeDecryptTool()
-    ];
-  }
-
-  private createAgeEncryptTool(): ToolHandler {
-    const schema = {
-      targets: {
-        type: 'array',
-        items: { type: 'string' },
-        required: true,
-        description: 'Array of target file paths to encrypt with age'
-      },
-      recipient: {
-        type: 'string',
-        description: 'Age recipient (public key or identity)'
-      },
-      recipients_file: {
-        type: 'string',
-        description: 'Path to file containing age recipients'
-      },
-      identity: {
-        type: 'string',
-        description: 'Path to age identity file'
-      },
-      passphrase: {
-        type: 'boolean',
-        description: 'Use passphrase-based encryption'
-      }
+/**
+ * Register encryption tools with the MCP server
+ */
+export function registerEncryptionTools(server: McpServer) {
+  // Age encrypt tool
+  server.registerTool('chezmoi_age_encrypt', {
+    title: 'Age Encrypt',
+    description: 'Encrypt files using age encryption',
+    inputSchema: {
+      targets: z.array(z.string()).describe('Array of target file paths to encrypt with age'),
+      recipient: z.string().optional().describe('Age recipient (public key or identity)'),
+      recipients_file: z.string().optional().describe('Path to file containing age recipients'),
+      identity: z.string().optional().describe('Path to age identity file'),
+      passphrase: z.boolean().optional().describe('Use passphrase-based encryption')
+    }
+  }, async (args) => {
+    const baseArgs = ['age', 'encrypt'];
+    const flagMapping = {
+      recipient: '--recipient',
+      recipients_file: '--recipients-file',
+      identity: '--identity',
+      passphrase: '--passphrase'
     };
 
-    return this.createToolHandler(
-      'chezmoi_age_encrypt',
-      'Encrypt files using age encryption',
-      schema,
-      async (args, context) => {
-        const baseArgs = ['age', 'encrypt'];
-        const flagMapping = {
-          recipient: '--recipient',
-          recipients_file: '--recipients-file',
-          identity: '--identity',
-          passphrase: '--passphrase'
-        };
+    const commandArgs = buildArgs(baseArgs, args, flagMapping);
+    
+    // Add targets at the end
+    if (args.targets && args.targets.length > 0) {
+      commandArgs.push(...args.targets);
+    }
 
-        const commandArgs = this.buildArgs(baseArgs, args, flagMapping);
-        commandArgs.push(...args.targets);
+    return executeChezmoiCommand(commandArgs);
+  });
 
-        return this.executeCommandWithParsing(
-          commandArgs,
-          (output) => {
-            const result = {
-              action: 'age_encrypt',
-              targets: args.targets,
-              encryption_method: 'age',
-              settings: {
-                recipient: args.recipient || null,
-                recipients_file: args.recipients_file || null,
-                identity: args.identity || null,
-                passphrase: args.passphrase || false
-              },
-              files_encrypted: args.targets.map(target => ({
-                target,
-                status: 'encrypted' as const,
-                method: 'age',
-                message: 'File encrypted with age'
-              })),
-              output: output,
-              summary: {
-                total_files: args.targets.length,
-                successfully_encrypted: args.targets.length,
-                encryption_type: args.passphrase ? 'passphrase' : 'recipient',
-                note: 'Encrypted files are stored in chezmoi source directory'
-              }
-            };
-
-            return result;
-          },
-          context
-        );
-      }
-    );
-  }
-
-  private createAgeDecryptTool(): ToolHandler {
-    const schema = {
-      targets: {
-        type: 'array',
-        items: { type: 'string' },
-        required: true,
-        description: 'Array of encrypted target file paths to decrypt'
-      },
-      identity: {
-        type: 'string',
-        description: 'Path to age identity file for decryption'
-      },
-      passphrase: {
-        type: 'boolean',
-        description: 'Use passphrase-based decryption'
-      }
+  // Age decrypt tool
+  server.registerTool('chezmoi_age_decrypt', {
+    title: 'Age Decrypt',
+    description: 'Decrypt files using age encryption',
+    inputSchema: {
+      targets: z.array(z.string()).describe('Array of target file paths to decrypt with age'),
+      identity: z.string().optional().describe('Path to age identity file'),
+      passphrase: z.boolean().optional().describe('Use passphrase for decryption')
+    }
+  }, async (args) => {
+    const baseArgs = ['age', 'decrypt'];
+    const flagMapping = {
+      identity: '--identity',
+      passphrase: '--passphrase'
     };
 
-    return this.createToolHandler(
-      'chezmoi_age_decrypt',
-      'Decrypt files using age encryption',
-      schema,
-      async (args, context) => {
-        const baseArgs = ['age', 'decrypt'];
-        const flagMapping = {
-          identity: '--identity',
-          passphrase: '--passphrase'
-        };
+    const commandArgs = buildArgs(baseArgs, args, flagMapping);
+    
+    // Add targets at the end
+    if (args.targets && args.targets.length > 0) {
+      commandArgs.push(...args.targets);
+    }
 
-        const commandArgs = this.buildArgs(baseArgs, args, flagMapping);
-        commandArgs.push(...args.targets);
-
-        return this.executeCommandWithParsing(
-          commandArgs,
-          (output) => {
-            const result = {
-              action: 'age_decrypt',
-              targets: args.targets,
-              decryption_method: 'age',
-              settings: {
-                identity: args.identity || null,
-                passphrase: args.passphrase || false
-              },
-              files_decrypted: args.targets.map(target => ({
-                target,
-                status: 'decrypted' as const,
-                method: 'age',
-                message: 'File decrypted with age'
-              })),
-              decrypted_content: output,
-              summary: {
-                total_files: args.targets.length,
-                successfully_decrypted: args.targets.length,
-                decryption_type: args.passphrase ? 'passphrase' : 'identity',
-                note: 'Decrypted content is shown above'
-              }
-            };
-
-            return result;
-          },
-          context
-        );
-      }
-    );
-  }
+    return executeChezmoiCommand(commandArgs);
+  });
 }

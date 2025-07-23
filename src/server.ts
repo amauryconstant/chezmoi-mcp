@@ -1,22 +1,12 @@
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-  ErrorCode,
-  McpError,
-} from '@modelcontextprotocol/sdk/types.js';
 import { CommandExecutor } from './utils/executor.js';
-import { ResponseFormatter } from './utils/response.js';
-import { ToolRegistry } from './tools/registry.js';
-import type { ChezmoiResponse, ExecutionContext } from './types/index.js';
 
 export class ChezmoiMcpServer {
-  private server: Server;
-  private toolRegistry: ToolRegistry;
+  private server: McpServer;
 
   constructor() {
-    this.server = new Server(
+    this.server = new McpServer(
       {
         name: 'chezmoi-mcp',
         version: '1.0.0',
@@ -27,82 +17,6 @@ export class ChezmoiMcpServer {
         },
       }
     );
-
-    this.toolRegistry = new ToolRegistry();
-    this.setupHandlers();
-  }
-
-  private setupHandlers(): void {
-    // Handle tool listing
-    this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-      const tools = this.toolRegistry.getAllTools();
-      return {
-        tools: tools.map(tool => ({
-          name: tool.name,
-          description: tool.description,
-          inputSchema: tool.inputSchema,
-        })),
-      };
-    });
-
-    // Handle tool execution
-    this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
-      const { name, arguments: args } = request.params;
-      
-      try {
-        const tool = this.toolRegistry.getTool(name);
-        if (!tool) {
-          throw new McpError(
-            ErrorCode.MethodNotFound,
-            `Tool '${name}' not found`
-          );
-        }
-
-        const context: ExecutionContext = {
-          working_directory: process.cwd(),
-          timeout_ms: 30000,
-        };
-
-        const response = await tool.handler(args || {}, context);
-        
-        // Safe JSON stringification with circular reference handling
-        let responseText: string;
-        try {
-          responseText = JSON.stringify(response, null, 2);
-        } catch (error) {
-          // Handle circular references or other JSON errors
-          const seen = new WeakSet();
-          responseText = JSON.stringify(response, (key, value) => {
-            if (typeof value === 'object' && value !== null) {
-              // Simple circular reference detection
-              if (seen.has(value)) {
-                return '[Circular]';
-              }
-              seen.add(value);
-            }
-            return value;
-          }, 2);
-        }
-        
-        return {
-          content: [
-            {
-              type: 'text',
-              text: responseText,
-            },
-          ],
-        };
-      } catch (error) {
-        if (error instanceof McpError) {
-          throw error;
-        }
-        
-        throw new McpError(
-          ErrorCode.InternalError,
-          `Tool execution failed: ${error instanceof Error ? error.message : String(error)}`
-        );
-      }
-    });
   }
 
   /**
@@ -127,10 +41,28 @@ export class ChezmoiMcpServer {
       console.error('chezmoi-mcp: Warning - Failed to get chezmoi version:', error instanceof Error ? error.message : String(error));
     }
 
-    // Register all tools
-    await this.toolRegistry.registerAllTools();
+    // Register all tools (will be implemented in separate files)
+    await this.registerAllTools();
     
-    console.error(`chezmoi-mcp: Registered ${this.toolRegistry.getToolCount()} tools`);
+    console.error(`chezmoi-mcp: Registered tools successfully`);
+  }
+
+  /**
+   * Register all chezmoi tools with the server
+   */
+  private async registerAllTools(): Promise<void> {
+    // Import and register all tool categories
+    const { registerEncryptionTools } = await import('./tools/encryption.js');
+    const { registerInformationTools } = await import('./tools/information.js');
+    const { registerFileManagementTools } = await import('./tools/file-management.js');
+    const { registerRepositoryTools } = await import('./tools/repository.js');
+    const { registerUtilityTools } = await import('./tools/utility.js');
+    
+    registerEncryptionTools(this.server);
+    registerInformationTools(this.server);
+    registerFileManagementTools(this.server);
+    registerRepositoryTools(this.server);
+    registerUtilityTools(this.server);
   }
 
   /**
@@ -149,5 +81,12 @@ export class ChezmoiMcpServer {
   async shutdown(): Promise<void> {
     await this.server.close();
     console.error('chezmoi-mcp: Server shutdown complete');
+  }
+
+  /**
+   * Get the underlying McpServer instance for advanced operations
+   */
+  getServer(): McpServer {
+    return this.server;
   }
 }

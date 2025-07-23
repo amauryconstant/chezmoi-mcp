@@ -23,7 +23,7 @@ describe('Error Handling Tests', () => {
     expect(response).toHaveProperty('jsonrpc', '2.0');
     expect(response).toHaveProperty('id');
     expect(response).toHaveProperty('error');
-    expect(response.error).toHaveProperty('code', -32601);
+    expect(response.error).toHaveProperty('code', -32602);
     expect(response.error).toHaveProperty('message');
     expect(response.error.message).toContain('not found');
   });
