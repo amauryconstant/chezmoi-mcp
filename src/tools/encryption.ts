@@ -16,6 +16,12 @@ export function registerEncryptionTools(server: McpServer) {
       recipients_file: z.string().optional().describe('Path to file containing age recipients'),
       identity: z.string().optional().describe('Path to age identity file'),
       passphrase: z.boolean().optional().describe('Use passphrase-based encryption')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['age', 'encrypt'];
@@ -44,6 +50,10 @@ export function registerEncryptionTools(server: McpServer) {
       targets: z.array(z.string()).describe('Array of target file paths to decrypt with age'),
       identity: z.string().optional().describe('Path to age identity file'),
       passphrase: z.boolean().optional().describe('Use passphrase for decryption')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['age', 'decrypt'];

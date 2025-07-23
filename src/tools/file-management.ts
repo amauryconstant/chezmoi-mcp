@@ -22,6 +22,12 @@ export function registerFileManagementTools(server: McpServer) {
       exclude: z.array(z.string()).optional().describe('Exclude specific target state entry types'),
       include: z.array(z.string()).optional().describe('Include specific target state entry types'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['add'];
@@ -58,6 +64,12 @@ export function registerFileManagementTools(server: McpServer) {
       exclude: z.array(z.string()).optional().describe('Exclude specific target state entry types'),
       include: z.array(z.string()).optional().describe('Include specific target state entry types'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['apply'];
@@ -88,6 +100,10 @@ export function registerFileManagementTools(server: McpServer) {
       exclude: z.array(z.string()).optional().describe('Exclude specific target state entry types'),
       include: z.array(z.string()).optional().describe('Include specific target state entry types'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['diff'];
@@ -116,6 +132,12 @@ export function registerFileManagementTools(server: McpServer) {
       apply: z.boolean().optional().describe('Apply changes after editing'),
       diff: z.boolean().optional().describe('Print diff after editing'),
       hardlink: z.boolean().optional().describe('Use hardlinks for identical files')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['edit'];
@@ -140,6 +162,12 @@ export function registerFileManagementTools(server: McpServer) {
     description: 'Remove a target from the source state',
     inputSchema: {
       targets: z.array(z.string()).describe('Targets to forget')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['forget'];
@@ -159,6 +187,12 @@ export function registerFileManagementTools(server: McpServer) {
       targets: z.array(z.string()).describe('Targets to start managing'),
       template: z.boolean().optional().describe('Add as templates'),
       exact: z.boolean().optional().describe('Add as exact matches')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['manage'];
@@ -182,6 +216,12 @@ export function registerFileManagementTools(server: McpServer) {
     description: 'Stop managing target files',
     inputSchema: {
       targets: z.array(z.string()).describe('Targets to stop managing')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['unmanage'];

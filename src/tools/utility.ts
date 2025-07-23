@@ -17,6 +17,12 @@ export function registerUtilityTools(server: McpServer) {
       exclude: z.array(z.string()).optional().describe('Exclude specific target state entry types'),
       include: z.array(z.string()).optional().describe('Include specific target state entry types'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['archive'];
@@ -39,6 +45,10 @@ export function registerUtilityTools(server: McpServer) {
     description: 'Generate shell completion script',
     inputSchema: {
       shell: z.enum(['bash', 'zsh', 'fish', 'powershell']).describe('Shell to generate completions for')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['completion'];
@@ -56,6 +66,10 @@ export function registerUtilityTools(server: McpServer) {
     description: 'Decrypt file or stdin',
     inputSchema: {
       targets: z.array(z.string()).optional().describe('Files to decrypt')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['decrypt'];
@@ -73,6 +87,12 @@ export function registerUtilityTools(server: McpServer) {
     description: 'Encrypt file or stdin',
     inputSchema: {
       targets: z.array(z.string()).optional().describe('Files to encrypt')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['encrypt'];
@@ -94,6 +114,10 @@ export function registerUtilityTools(server: McpServer) {
       promptbool: z.record(z.boolean()).optional().describe('Prompt for boolean values'),
       promptint: z.record(z.number()).optional().describe('Prompt for integer values'),
       promptstring: z.record(z.string()).optional().describe('Prompt for string values')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['execute-template'];
@@ -137,6 +161,10 @@ export function registerUtilityTools(server: McpServer) {
     description: 'Generate shell completion script',
     inputSchema: {
       shell: z.enum(['bash', 'zsh', 'fish', 'powershell']).describe('Shell to generate completions for')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['generate'];
@@ -154,6 +182,10 @@ export function registerUtilityTools(server: McpServer) {
     description: 'Display help information',
     inputSchema: {
       command: z.string().optional().describe('Command to get help for')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['help'];
@@ -173,6 +205,12 @@ export function registerUtilityTools(server: McpServer) {
       targets: z.array(z.string()).describe('Targets to merge'),
       init: z.boolean().optional().describe('Regenerate config file before merging'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['merge'];

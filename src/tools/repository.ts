@@ -21,6 +21,12 @@ export function registerRepositoryTools(server: McpServer) {
       one_shot: z.boolean().optional().describe('Run in one-shot mode'),
       purge: z.boolean().optional().describe('Purge config and data directories'),
       purge_binary: z.boolean().optional().describe('Purge binary files')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true
     }
   }, async (args) => {
     const baseArgs = ['init'];
@@ -52,6 +58,12 @@ export function registerRepositoryTools(server: McpServer) {
     inputSchema: {
       apply: z.boolean().optional().describe('Apply changes after updating'),
       recurse_submodules: z.boolean().optional().describe('Update git submodules recursively')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true
     }
   }, async (args) => {
     const baseArgs = ['update'];
@@ -70,6 +82,12 @@ export function registerRepositoryTools(server: McpServer) {
     description: 'Run git command in the source directory',
     inputSchema: {
       git_args: z.array(z.string()).describe('Git command arguments')
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true
     }
   }, async (args) => {
     const commandArgs = ['git'];
@@ -87,6 +105,10 @@ export function registerRepositoryTools(server: McpServer) {
     description: 'Print the source path of targets',
     inputSchema: {
       targets: z.array(z.string()).optional().describe('Target paths to get source paths for')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['source-path'];
@@ -104,6 +126,10 @@ export function registerRepositoryTools(server: McpServer) {
     description: 'Print the target path of source files',
     inputSchema: {
       sources: z.array(z.string()).optional().describe('Source paths to get target paths for')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const commandArgs = ['target-path'];

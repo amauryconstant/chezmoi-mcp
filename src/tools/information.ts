@@ -21,6 +21,10 @@ export function registerInformationTools(server: McpServer) {
       init: z.boolean().optional().describe('Regenerate config file before computing target state'),
       parent_dirs: z.boolean().optional().describe('Execute on target and parent directories'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['status'];
@@ -48,6 +52,10 @@ export function registerInformationTools(server: McpServer) {
       init: z.boolean().optional().describe('Regenerate config file before computing target state'),
       parent_dirs: z.boolean().optional().describe('Execute on target and parent directories'),
       recursive: z.boolean().optional().describe('Recurse into subdirectories')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['list'];
@@ -70,6 +78,10 @@ export function registerInformationTools(server: McpServer) {
     description: 'Output configuration file',
     inputSchema: {
       format: z.enum(['json', 'yaml', 'toml']).optional().describe('Output format')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['cat-config'];
@@ -87,6 +99,10 @@ export function registerInformationTools(server: McpServer) {
     description: 'Output template data available to templates',
     inputSchema: {
       format: z.enum(['json', 'yaml', 'toml']).optional().describe('Output format')
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
     }
   }, async (args) => {
     const baseArgs = ['data'];
@@ -102,7 +118,11 @@ export function registerInformationTools(server: McpServer) {
   server.registerTool('chezmoi_version', {
     title: 'Chezmoi Version',
     description: 'Display chezmoi version information',
-    inputSchema: {}
+    inputSchema: {},
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
+    }
   }, async () => {
     return executeChezmoiCommand(['--version']);
   });
@@ -111,7 +131,11 @@ export function registerInformationTools(server: McpServer) {
   server.registerTool('chezmoi_doctor', {
     title: 'Chezmoi Doctor',
     description: 'Check for potential problems',
-    inputSchema: {}
+    inputSchema: {},
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false
+    }
   }, async () => {
     return executeChezmoiCommand(['doctor']);
   });
